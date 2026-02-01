@@ -24,12 +24,7 @@ public class EssentialsConfig {
         public final ForgeConfigSpec.IntValue backTimeout;
         public final ForgeConfigSpec.IntValue deathBackDelay;
         public final ForgeConfigSpec.BooleanValue warpGuiEnabled;
-        public final ForgeConfigSpec.ConfigValue<String> currencySymbol;
-        public final ForgeConfigSpec.DoubleValue startingBalance;
-        public final ForgeConfigSpec.DoubleValue taxRate;
 
-        public final ForgeConfigSpec.BooleanValue shopsEnabled;
-        public final ForgeConfigSpec.BooleanValue jobsEnabled;
         public final ForgeConfigSpec.BooleanValue kitsEnabled;
         
         // RTP
@@ -52,26 +47,9 @@ public class EssentialsConfig {
                 enabled = builder
                         .comment("Enable essentials features")
                         .define("enabled", true);
-                shopsEnabled = builder
-                        .comment("Enable shop features")
-                        .define("shops.enabled", true);
-                jobsEnabled = builder
-                        .comment("Enable jobs features")
-                        .define("jobs.enabled", true);
                 kitsEnabled = builder
                         .comment("Enable kits features")
                         .define("kits.enabled", true);
-                
-                // Economy
-                currencySymbol = builder
-                        .comment("Currency symbol for economy")
-                        .define("economy.currency_symbol", "$");
-                startingBalance = builder
-                        .comment("Starting balance for new players")
-                        .defineInRange("economy.starting_balance", 100.0, 0.0, Double.MAX_VALUE);
-                taxRate = builder
-                        .comment("Tax rate for shops (0.05 = 5%)")
-                        .defineInRange("economy.tax_rate", 0.05, 0.0, 1.0);
 
                 // Homes
                 maxHomesDefault = builder
@@ -140,27 +118,6 @@ public class EssentialsConfig {
         public static void init(Path configDir) {
                 // Config is already loaded by Forge, just initialize our instance reference
                 getInstance();
-        }
-
-        // Economy
-        public String getCurrencySymbol() {
-                return CONFIG.currencySymbol.get();
-        }
-
-        public double getStartingBalance() {
-                return CONFIG.startingBalance.get();
-        }
-
-        public double getTaxRate() {
-                return CONFIG.taxRate.get();
-        }
-
-        public boolean isShopsEnabled() {
-                return CONFIG.shopsEnabled.get();
-        }
-
-        public boolean isJobsEnabled() {
-                return CONFIG.jobsEnabled.get();
         }
 
         public boolean isKitsEnabled() {

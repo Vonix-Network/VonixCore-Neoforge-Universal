@@ -19,10 +19,7 @@ public class EssentialsConfig {
         public final ForgeConfigSpec.BooleanValue homesEnabled;
         public final ForgeConfigSpec.BooleanValue warpsEnabled;
         public final ForgeConfigSpec.BooleanValue tpaEnabled;
-        public final ForgeConfigSpec.BooleanValue economyEnabled;
         public final ForgeConfigSpec.BooleanValue kitsEnabled;
-        public final ForgeConfigSpec.BooleanValue shopsEnabled;
-        public final ForgeConfigSpec.BooleanValue jobsEnabled;
         public final ForgeConfigSpec.BooleanValue rtpEnabled;
         public final ForgeConfigSpec.BooleanValue chatFormattingEnabled;
 
@@ -40,14 +37,9 @@ public class EssentialsConfig {
         public final ForgeConfigSpec.IntValue backTimeout;
         public final ForgeConfigSpec.IntValue deathBackDelay;
         public final ForgeConfigSpec.BooleanValue warpGuiEnabled;
-        public final ForgeConfigSpec.ConfigValue<String> currencySymbol;
-        public final ForgeConfigSpec.ConfigValue<String> currencyName;
 
         // TPA settings
         public final ForgeConfigSpec.IntValue tpaCooldown;
-
-        // Economy settings
-        public final ForgeConfigSpec.DoubleValue startingBalance;
 
         // Kits settings
         public final ForgeConfigSpec.IntValue defaultKitCooldown;
@@ -84,17 +76,8 @@ public class EssentialsConfig {
                 tpaEnabled = builder.comment("Enable teleport request commands (/tpa, /tpaccept, /tpadeny)")
                                 .define("tpa_enabled", true);
 
-                economyEnabled = builder.comment("Enable economy features (/balance, /pay, /baltop)")
-                                .define("economy_enabled", true);
-
                 kitsEnabled = builder.comment("Enable kit system (/kit)")
                                 .define("kits_enabled", true);
-
-                shopsEnabled = builder.comment("Enable shop system (GUI shops, sign shops)")
-                                .define("shops_enabled", true);
-
-                jobsEnabled = builder.comment("Enable jobs system (earn money by playing)")
-                                .define("jobs_enabled", true);
 
                 rtpEnabled = builder.comment("Enable random teleport command (/rtp)")
                                 .define("rtp_enabled", true);
@@ -142,14 +125,6 @@ public class EssentialsConfig {
                                 "Enable warp GUI instead of command-based warps")
                                 .define("warp_gui_enabled", true);
 
-                currencySymbol = builder.comment(
-                                "Currency symbol to display (e.g., $, €, £)")
-                                .define("currency_symbol", "$");
-
-                currencyName = builder.comment(
-                                "Currency name (e.g., Coins, Credits, Gold)")
-                                .define("currency_name", "Coins");
-
                 builder.pop().comment(
                                 "TPA Settings",
                                 "Configure teleport request feature")
@@ -158,15 +133,6 @@ public class EssentialsConfig {
                 tpaCooldown = builder.comment(
                                 "Cooldown between TPA requests in seconds")
                                 .defineInRange("cooldown", 30, 0, 3600);
-
-                builder.pop().comment(
-                                "Economy Settings",
-                                "Configure the economy system")
-                                .push("economy");
-
-                startingBalance = builder.comment(
-                                "Starting balance for new players")
-                                .defineInRange("starting_balance", 100.0, 0.0, 1000000.0);
 
                 builder.pop().comment(
                                 "Kits Settings",

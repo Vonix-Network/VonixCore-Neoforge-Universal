@@ -46,11 +46,7 @@ public class EssentialsConfig extends BaseConfig {
         setDefault("features.homes_enabled", true);
         setDefault("features.warps_enabled", true);
         setDefault("features.tpa_enabled", true);
-        setDefault("features.economy_enabled", true);
         setDefault("features.kits_enabled", true);
-        setDefault("features.shops_enabled", true);
-        setDefault("features.jobs_enabled", true);
-        setDefault("features.jobs_enabled", true);
         setDefault("features.rtp_enabled", true);
         setDefault("features.chat_formatting_enabled", true);
 
@@ -73,11 +69,6 @@ public class EssentialsConfig extends BaseConfig {
         setDefault("teleport.back_timeout", 300);
         setDefault("teleport.death_back_timeout", 60);
         setDefault("teleport.death_back_delay", 0);
-
-        // Economy settings
-        setDefault("economy.starting_balance", 250.0);
-        setDefault("economy.currency_symbol", "$");
-        setDefault("economy.currency_name", "Coins");
 
         // Kits settings
         setDefault("kits.default_cooldown", 86400);
@@ -102,20 +93,8 @@ public class EssentialsConfig extends BaseConfig {
         return getBoolean("features.tpa_enabled", true);
     }
 
-    public boolean isEconomyEnabled() {
-        return getBoolean("features.economy_enabled", true);
-    }
-
     public boolean isKitsEnabled() {
         return getBoolean("features.kits_enabled", true);
-    }
-
-    public boolean isShopsEnabled() {
-        return getBoolean("features.shops_enabled", true);
-    }
-
-    public boolean isJobsEnabled() {
-        return getBoolean("features.jobs_enabled", true);
     }
 
     public boolean isChatFormattingEnabled() {
@@ -146,19 +125,6 @@ public class EssentialsConfig extends BaseConfig {
 
     public int getDeathBackDelay() {
         return getInt("teleport.death_back_delay", 60);
-    }
-
-    // Economy
-    public double getStartingBalance() {
-        return getDouble("economy.starting_balance", 250.0);
-    }
-
-    public String getCurrencySymbol() {
-        return getString("economy.currency_symbol", "$");
-    }
-
-    public String getCurrencyName() {
-        return getString("economy.currency_name", "Coins");
     }
 
     // Kits

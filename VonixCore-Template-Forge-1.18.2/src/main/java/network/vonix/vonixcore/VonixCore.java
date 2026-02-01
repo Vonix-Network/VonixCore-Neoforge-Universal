@@ -26,7 +26,6 @@ public class VonixCore {
     private boolean protectionEnabled = false;
     private boolean essentialsEnabled = false;
     private boolean xpsyncEnabled = false;
-    private boolean claimsEnabled = false;
     private boolean discordEnabled = false;
 
     public VonixCore() {
@@ -47,10 +46,6 @@ public class VonixCore {
                         "vonixcore-essentials.toml");
                 ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, network.vonix.vonixcore.config.XPSyncConfig.SPEC,
                         "vonixcore-xpsync.toml");
-                ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, network.vonix.vonixcore.config.ClaimsConfig.SPEC,
-                        "vonixcore-claims.toml");
-                ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, network.vonix.vonixcore.config.ShopsConfig.SPEC,
-                        "vonixcore-shops.toml");
             } catch (Throwable t) {
                 LOGGER.error("[VonixCore] Failed to register configs", t);
                 throw t;
@@ -141,29 +136,11 @@ public class VonixCore {
                 network.vonix.vonixcore.warps.WarpManager.getInstance().initializeTable(conn);
                 network.vonix.vonixcore.admin.AdminManager.getInstance().initializeTable(conn);
 
-                // Economy (Initialize tables)
-                network.vonix.vonixcore.economy.EconomyManager.getInstance().initializeTable(conn);
-                network.vonix.vonixcore.economy.TransactionLog.getInstance().initializeTable(conn);
-
-                // Shops
-                if (network.vonix.vonixcore.config.EssentialsConfig.CONFIG.shopsEnabled.get()) {
-                    network.vonix.vonixcore.economy.ShopManager.getInstance().initializeTable(conn);
-                }
-
-                // Jobs (Config managed internally, but table needs creating if enabled in main config)
-                // Note: JobsManager handles its own init call below because it needs event registration
-                if (network.vonix.vonixcore.config.EssentialsConfig.CONFIG.jobsEnabled.get()) {
-                     network.vonix.vonixcore.jobs.JobsManager.getInstance().initialize(conn);
-                }
-
                 // Kits
                 if (network.vonix.vonixcore.config.EssentialsConfig.CONFIG.kitsEnabled.get()) {
                     network.vonix.vonixcore.kits.KitManager.getInstance().initializeTable(conn);
                     network.vonix.vonixcore.kits.KitManager.getInstance().loadDefaultKits();
                 }
-
-                // Permissions (Always initialized as it handles groups for other modules)
-                network.vonix.vonixcore.permissions.PermissionManager.getInstance().initialize(conn);
 
                 essentialsEnabled = true;
                 LOGGER.info("[VonixCore] Essentials module enabled");
@@ -217,12 +194,8 @@ public class VonixCore {
     public void onRegisterCommands(net.minecraftforge.event.RegisterCommandsEvent event) {
         network.vonix.vonixcore.command.TeleportCommands.register(event.getDispatcher());
         network.vonix.vonixcore.auth.AuthCommands.register(event.getDispatcher());
-        network.vonix.vonixcore.claims.ClaimsCommands.register(event.getDispatcher());
-        network.vonix.vonixcore.economy.commands.EconomyCommands.register(event.getDispatcher());
         network.vonix.vonixcore.homes.HomeCommands.register(event.getDispatcher());
         network.vonix.vonixcore.warps.WarpCommands.register(event.getDispatcher());
-        network.vonix.vonixcore.economy.commands.ShopCommands.register(event.getDispatcher());
-        network.vonix.vonixcore.jobs.JobsCommands.register(event.getDispatcher());
         network.vonix.vonixcore.kits.KitCommands.register(event.getDispatcher());
         network.vonix.vonixcore.permissions.PermissionCommands.register(event.getDispatcher());
         LOGGER.info("[VonixCore] Registered commands");

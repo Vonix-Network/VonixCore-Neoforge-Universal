@@ -23,15 +23,12 @@ import network.vonix.vonixcore.config.EssentialsConfig;
 import network.vonix.vonixcore.config.ProtectionConfig;
 import network.vonix.vonixcore.config.XPSyncConfig;
 import network.vonix.vonixcore.config.ClaimsConfig;
-import network.vonix.vonixcore.config.ShopsConfig;
 import network.vonix.vonixcore.auth.AuthConfig;
 import network.vonix.vonixcore.claims.ClaimsManager;
 import network.vonix.vonixcore.claims.ClaimsCommands;
 import network.vonix.vonixcore.consumer.Consumer;
 import network.vonix.vonixcore.database.Database;
 import network.vonix.vonixcore.discord.DiscordManager;
-import network.vonix.vonixcore.economy.EconomyManager;
-import network.vonix.vonixcore.economy.ShopManager;
 import network.vonix.vonixcore.homes.HomeManager;
 import network.vonix.vonixcore.kits.KitManager;
 import network.vonix.vonixcore.warps.WarpManager;
@@ -113,7 +110,6 @@ public class VonixCore {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, XPSyncConfig.SPEC, "vonixcore-xpsync.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ClaimsConfig.SPEC, "vonixcore-claims.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, AuthConfig.SPEC, "vonixcore-auth.toml");
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ShopsConfig.SPEC, "vonixcore-shops.toml");
 
         LOGGER.info("[{}] Loading v{}...", MOD_NAME, VERSION);
     }
@@ -169,12 +165,6 @@ public class VonixCore {
                 }
                 if (EssentialsConfig.CONFIG.warpsEnabled.get()) {
                     WarpManager.getInstance().initializeTable(conn);
-                }
-                if (EssentialsConfig.CONFIG.economyEnabled.get()) {
-                    EconomyManager.getInstance().initializeTable(conn);
-                    if (EssentialsConfig.CONFIG.shopsEnabled.get()) {
-                        ShopManager.getInstance().initializeTable(conn);
-                    }
                 }
                 if (EssentialsConfig.CONFIG.kitsEnabled.get()) {
                     KitManager.getInstance().initializeTable(conn);

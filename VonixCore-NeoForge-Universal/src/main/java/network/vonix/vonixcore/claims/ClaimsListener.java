@@ -16,7 +16,6 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import network.vonix.vonixcore.VonixCore;
 import network.vonix.vonixcore.config.ClaimsConfig;
 import network.vonix.vonixcore.config.EssentialsConfig;
-import network.vonix.vonixcore.economy.ShopManager;
 
 /**
  * Event handlers for claim protection.
@@ -109,14 +108,6 @@ public class ClaimsListener {
 
         // Check for VonixCore shop bypass
         if (ClaimsConfig.CONFIG.allowVonixShopsBypass.get()) {
-            // Check chest shops
-            if (state.getBlock() instanceof ChestBlock || state.is(Blocks.BARREL)) {
-                if (EssentialsConfig.CONFIG.shopsEnabled.get()) {
-                    if (ShopManager.getInstance().getShopAt(world, pos) != null) {
-                        return; // Allow shop interaction
-                    }
-                }
-            }
             // Check sign shops - signs with [Buy] or [Sell] on first line
             if (state.is(BlockTags.STANDING_SIGNS) || state.is(BlockTags.WALL_SIGNS)) {
                 if (event.getLevel()

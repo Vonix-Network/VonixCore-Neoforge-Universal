@@ -23,17 +23,13 @@ import network.vonix.vonixcore.config.EssentialsConfig;
 import network.vonix.vonixcore.config.ProtectionConfig;
 import network.vonix.vonixcore.config.XPSyncConfig;
 import network.vonix.vonixcore.config.ClaimsConfig;
-import network.vonix.vonixcore.config.ShopsConfig;
 import network.vonix.vonixcore.claims.ClaimsManager;
 import network.vonix.vonixcore.claims.ClaimsCommands;
 import network.vonix.vonixcore.consumer.Consumer;
 import network.vonix.vonixcore.database.Database;
 import network.vonix.vonixcore.discord.DiscordManager;
-import network.vonix.vonixcore.economy.EconomyManager;
-import network.vonix.vonixcore.economy.ShopManager;
 import network.vonix.vonixcore.homes.HomeManager;
 import network.vonix.vonixcore.kits.KitManager;
-import network.vonix.vonixcore.jobs.JobsManager;
 import network.vonix.vonixcore.warps.WarpManager;
 import network.vonix.vonixcore.xpsync.XPSyncManager;
 
@@ -106,7 +102,6 @@ public class VonixCore {
         modContainer.registerConfig(ModConfig.Type.COMMON, XPSyncConfig.SPEC, "vonixcore-xpsync.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, AuthConfig.SPEC, "vonixcore-auth.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, ClaimsConfig.SPEC, "vonixcore-claims.toml");
-        modContainer.registerConfig(ModConfig.Type.COMMON, ShopsConfig.SPEC, "vonixcore-shops.toml");
 
         LOGGER.info("[{}] Loading v{}...", MOD_NAME, VERSION);
     }
@@ -162,24 +157,11 @@ public class VonixCore {
                 if (EssentialsConfig.CONFIG.warpsEnabled.get()) {
                     WarpManager.getInstance().initializeTable(conn);
                 }
-                if (EssentialsConfig.CONFIG.economyEnabled.get()) {
-                    EconomyManager.getInstance().initializeTable(conn);
-                    if (EssentialsConfig.CONFIG.shopsEnabled.get()) {
-                        ShopManager.getInstance().initializeTable(conn);
-                    }
-                }
                 if (EssentialsConfig.CONFIG.kitsEnabled.get()) {
                     KitManager.getInstance().initializeTable(conn);
                     KitManager.getInstance().loadDefaultKits();
                 }
                 AdminManager.getInstance().initializeTable(conn);
-
-                // Initialize Jobs system
-                if (EssentialsConfig.CONFIG.jobsEnabled.get()) {
-                    JobsManager.getInstance().initialize(conn);
-                    network.vonix.vonixcore.jobs.JobsCommands.register(event.getServer().getCommands().getDispatcher());
-                    enabledModules.add("Jobs");
-                }
 
                 essentialsEnabled = true;
                 enabledModules.add("Essentials");
@@ -302,17 +284,6 @@ public class VonixCore {
             LOGGER.debug("[{}] Auth shutdown complete", MOD_NAME);
         } catch (Exception e) {
             LOGGER.error("[{}] Error during Auth shutdown", MOD_NAME, e);
-        }
-
-        // Shutdown Jobs and Teleport
-        if (essentialsEnabled) {
-            try {
-                    JobsManager.getInstance().shutdown();
-                    // network.vonix.vonixcore.teleport.TeleportManager.getInstance().clear();
-                    LOGGER.debug("[{}] Jobs/Teleport shutdown complete", MOD_NAME);
-                } catch (Exception e) {
-                LOGGER.error("[{}] Error during Jobs shutdown", MOD_NAME, e);
-            }
         }
 
         // Shutdown async executor

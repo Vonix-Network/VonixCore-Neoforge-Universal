@@ -6,8 +6,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import network.vonix.vonixcore.admin.AdminManager;
 import network.vonix.vonixcore.auth.AuthenticationManager;
-import network.vonix.vonixcore.claims.ClaimsCommands;
-import network.vonix.vonixcore.claims.ClaimsManager;
 import network.vonix.vonixcore.command.ProtectionCommands;
 import network.vonix.vonixcore.command.ShopCommands;
 import network.vonix.vonixcore.command.UtilityCommands;
@@ -17,11 +15,7 @@ import network.vonix.vonixcore.config.*;
 import network.vonix.vonixcore.consumer.Consumer;
 import network.vonix.vonixcore.database.Database;
 import network.vonix.vonixcore.discord.DiscordManager;
-import network.vonix.vonixcore.economy.EconomyManager;
-import network.vonix.vonixcore.economy.ShopManager;
 import network.vonix.vonixcore.homes.HomeManager;
-import network.vonix.vonixcore.jobs.JobsCommands;
-import network.vonix.vonixcore.jobs.JobsManager;
 import network.vonix.vonixcore.kits.KitManager;
 import network.vonix.vonixcore.listener.*;
 import network.vonix.vonixcore.warps.WarpManager;
@@ -67,7 +61,6 @@ public class VonixCore implements ModInitializer {
     private boolean essentialsEnabled = false;
     private boolean discordEnabled = false;
     private boolean xpsyncEnabled = false;
-    private boolean claimsEnabled = false;
 
     // Executor service for async operations - bounded to prevent thread exhaustion
     private static final ExecutorService ASYNC_EXECUTOR = new ThreadPoolExecutor(
@@ -107,10 +100,6 @@ public class VonixCore implements ModInitializer {
         return discordEnabled;
     }
 
-    public boolean isClaimsEnabled() {
-        return claimsEnabled;
-    }
-
     @Override
     public void onInitialize() {
         instance = this;
@@ -132,18 +121,10 @@ public class VonixCore implements ModInitializer {
                 if (EssentialsConfig.getInstance().isShopsEnabled()) {
                     ShopCommands.register(dispatcher);
                 }
-
-                if (EssentialsConfig.getInstance().isJobsEnabled()) {
-                    JobsCommands.register(dispatcher);
-                }
             }
 
             if (ProtectionConfig.getInstance().isEnabled()) {
                 ProtectionCommands.register(dispatcher);
-            }
-
-            if (ClaimsConfig.getInstance().isEnabled()) {
-                ClaimsCommands.register(dispatcher);
             }
         });
 
@@ -167,9 +148,6 @@ public class VonixCore implements ModInitializer {
         // Register Discord event listeners (join/leave/death/advancements)
         network.vonix.vonixcore.discord.DiscordEventHandler.register();
 
-        // Register shop event listeners (chest shops, sign shops)
-        network.vonix.vonixcore.economy.shop.ShopEventListener.register();
-
         LOGGER.info("[{}] Mod initialized, waiting for server start...", MOD_NAME);
     }
 
@@ -182,8 +160,6 @@ public class VonixCore implements ModInitializer {
         DiscordConfig.init(configDir);
         XPSyncConfig.init(configDir);
         AuthConfig.init(configDir);
-        ClaimsConfig.init(configDir);
-        ShopsConfig.init(configDir);
 
         LOGGER.info("[{}] All configurations loaded", MOD_NAME);
     }
@@ -234,23 +210,11 @@ public class VonixCore implements ModInitializer {
                 if (EssentialsConfig.getInstance().isWarpsEnabled()) {
                     WarpManager.getInstance().initializeTable(conn);
                 }
-                if (EssentialsConfig.getInstance().isEconomyEnabled()) {
-                    EconomyManager.getInstance().initializeTable(conn);
-                    if (EssentialsConfig.getInstance().isShopsEnabled()) {
-                        ShopManager.getInstance().initializeTable(conn);
-                    }
-                }
                 if (EssentialsConfig.getInstance().isKitsEnabled()) {
                     KitManager.getInstance().initializeTable(conn);
                     KitManager.getInstance().loadDefaultKits();
                 }
                 AdminManager.getInstance().initializeTable(conn);
-
-                // Initialize Jobs system
-                if (EssentialsConfig.getInstance().isJobsEnabled()) {
-                    JobsManager.getInstance().initialize(conn);
-                    enabledModules.add("Jobs");
-                }
 
                 essentialsEnabled = true;
                 enabledModules.add("Essentials");
@@ -261,18 +225,6 @@ public class VonixCore implements ModInitializer {
         }
 
         // Initialize XPSync module (moved to onServerStarted for proper initialization)
-
-        // Initialize Claims module
-        if (ClaimsConfig.getInstance().isEnabled()) {
-            try (Connection conn = database.getConnection()) {
-                ClaimsManager.getInstance().initializeTable(conn);
-                claimsEnabled = true;
-                enabledModules.add("Claims");
-                LOGGER.info("[{}] Claims module enabled", MOD_NAME);
-            } catch (Exception e) {
-                LOGGER.error("[{}] Failed to initialize Claims: {}", MOD_NAME, e.getMessage());
-            }
-        }
 
         // Log status
         if (enabledModules.isEmpty()) {
@@ -373,7 +325,6 @@ public class VonixCore implements ModInitializer {
         // Shutdown Jobs and Teleport
         if (essentialsEnabled) {
             try {
-                JobsManager.getInstance().shutdown();
                 network.vonix.vonixcore.teleport.TeleportManager.getInstance().clear();
                 LOGGER.debug("[{}] Jobs/Teleport shutdown complete", MOD_NAME);
             } catch (Exception e) {
